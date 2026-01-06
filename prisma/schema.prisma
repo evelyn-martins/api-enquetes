@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../dev.db"
+}
+
+model user {
+  id        String   @id @unique
+  firstname String
+  surname   String
+  email     String   @unique
+  password  String
+  cpf       String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  polls     poll[]
+  votes     votes[]
+}
+
+model poll {
+  id              String    @id @unique
+  user_id         String    
+  user            user      @relation(fields: [user_id], references: [id])
+  title           String
+  description     String
+  visibility      String    @default("public")
+  status          String    @default("open")
+  startAt         DateTime  @default(now())
+  expected_votes  Int
+  options         option[]
+  votes           votes[]
+}
+
+model option {
+  id            String    @id @unique
+  poll_id       String
+  poll          poll      @relation(fields: [poll_id], references: [id])
+  title         String
+  votes         votes[]
+}
+
+model votes {
+  id            String    @id @unique
+  poll_id       String
+  poll          poll      @relation(fields: [poll_id], references: [id])
+  user_id       String    
+  user          user      @relation(fields: [user_id], references: [id])
+  option_id     String
+  option        option    @relation(fields: [option_id], references: [id])
+}
